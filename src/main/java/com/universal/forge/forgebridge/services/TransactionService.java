@@ -103,17 +103,21 @@ public class TransactionService  extends  NativeGenericCaller  {
          logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Fund Transfer from Pouchii with reference - "+fundTransfer.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.FUND_TRANSFER_URL,  fundTransfer.convertToJSON());
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Fund Transfer Request from Pouchii with reference - "+fundTransfer.requestReference+" responds with status = "+responseCode);
+        try {
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Fund Transfer Request from Pouchii with reference - "+fundTransfer.requestReference+" responds with status = "+responseCode);
 
-             trxnJournal.processorResponseCode =   String.valueOf(responseCode);
-             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
+               trxnJournal.processorResponseCode =   String.valueOf(responseCode);
+               trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
+                    if(responseCode == 200){  
+                         trxnJournal.trxnStatusCode = "00";  
+                         trxnJournal.updateTrxnStatus(cron);
+                      }  else{   trxnJournal.trxnStatusCode = "99";  }
+            }catch(Exception ex){
+                logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+fundTransfer.requestReference); 
+                logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+            } 
              
-             if(responseCode == 200){  
-                trxnJournal.trxnStatusCode = "00";  
-                trxnJournal.updateTrxnStatus(cron);
-             }
-             else{   trxnJournal.trxnStatusCode = "99";  }
                
               
              

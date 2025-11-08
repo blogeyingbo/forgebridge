@@ -81,14 +81,19 @@ public class WalletService  extends  NativeGenericCaller  {
         String  IdentityKey =  String.valueOf(RandomStringUtil.generateSecureRandomNum());
         Connection cron  = dbPool.getPoolConnection(IdentityKey); 
        
-        int   responseCode  =  responseJson.getInt("responseCode");
+            try{
+                int   responseCode  =  responseJson.getInt("responseCode");
+                logger.log(Level.INFO, LocalDateTime.now()+" <---- New Customer Wallet Creation Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+            }catch(Exception ex){
+                logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+                logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+            }
         
         CustomerWallet   customerWallet =  new   CustomerWallet(custWallet);
-         
-        if(responseCode == 200){
-            logger.info(LocalDateTime.now()+":: Persisting customer wallet details in Database");
-            customerWallet.createCustomerWallet(cron);
-        }
+          
+        logger.info(LocalDateTime.now()+":: Persisting customer wallet details in Database");
+        customerWallet.createCustomerWallet(cron);
+        
          
        dbPool.closePoolConnection(IdentityKey); 
        
@@ -112,14 +117,17 @@ public class WalletService  extends  NativeGenericCaller  {
         String  IdentityKey =  String.valueOf(RandomStringUtil.generateSecureRandomNum());
         Connection cron  = dbPool.getPoolConnection(IdentityKey);
        
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- New Merchant Wallet Creation Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
-        
-        MerchantWallet   merchantWallet =  new   MerchantWallet(inCreateNewMerchantWallet);
-         
-        if(responseCode == 200){
-           merchantWallet.createMerchantWallet(cron);
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- New Merchant Wallet Creation Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
         }
+        MerchantWallet   merchantWallet =  new   MerchantWallet(inCreateNewMerchantWallet);
+          
+         merchantWallet.createMerchantWallet(cron);
+         
          
        dbPool.closePoolConnection(IdentityKey); 
         
@@ -139,6 +147,14 @@ public class WalletService  extends  NativeGenericCaller  {
          
           logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting  List of Banks from Pouchii with reference - "+reqReference);
            JSONObject  responseJson =  getRequest(WalletServiceDirectory.BANK_LIST_URL);
+           
+           try{
+               int   responseCode  =  responseJson.getInt("responseCode");
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Bank List Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+            }catch(Exception ex){
+                logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+                logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+            }
  
              responseJson.put("requestReference", reqReference); 
                
@@ -155,9 +171,13 @@ public class WalletService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting KYC List from Pouchii with reference - "+reqReference);
            JSONObject  responseJson =  getRequest(WalletServiceDirectory.WALLET_KYC_URL);
 
+       try{
            int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- KYC List Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
-       
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- KYC List Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
             responseJson.put("requestReference", reqReference);
                
       return  responseJson;
@@ -176,9 +196,13 @@ public class WalletService  extends  NativeGenericCaller  {
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.BALANCE_BY_CUST_REF_URL.replace("{customer-ref}",
                                                     balByCustRef.customerReference.trim()),   balByCustRef.convertToJSON());
         
-         int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Customer Wallet Balances Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
-          
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Customer Wallet Balances Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+                logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+                logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("customerReference", balByCustRef.customerReference.trim());
        responseJson.put("requestReference", reqReference);
            
@@ -198,9 +222,13 @@ public class WalletService  extends  NativeGenericCaller  {
         JSONObject  responseJson =  getRequest(String.format("%s%s%s%s%s",  WalletServiceDirectory.ACCOUNT_NAME_ENQUIRY_URL,
                                                               "/",inWAccountNo,"/", inBankCode));
           
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Account Name Verification Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Account Name Verification Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        //responseJson.put("customerReference", inCustomerRef);
        responseJson.put("requestReference", reqReference);
            
@@ -218,9 +246,13 @@ public class WalletService  extends  NativeGenericCaller  {
          logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting  Merchant Wallet Beneficiaries from Pouchii with reference - "+reqReference);
         JSONObject  responseJson =  getRequest(WalletServiceDirectory.MY_WALLET_BENEFICIARY_URL);
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Wallet Beneficiaries Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Wallet Beneficiaries Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
            
        responseJson.put("requestReference", reqReference);
            
@@ -239,9 +271,13 @@ public class WalletService  extends  NativeGenericCaller  {
         JSONObject  responseJson =  getRequest(  
                                            WalletServiceDirectory.WALLET_BENEFICIARY_URL.replace("{customer-ref}", inCustomerRef.trim()));
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Customer Wallet Beneficiaries Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
-                   
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Customer Wallet Beneficiaries Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
       responseJson.put("customerReference", inCustomerRef);
        responseJson.put("requestReference", reqReference);
            
@@ -267,11 +303,16 @@ public class WalletService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting  KYC 2 Upgrade from Pouchii with reference - "+inUpgradeToKYCLevel2.requestReference);
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.UPGRADE_KYCL2_URL,  inUpgradeToKYCLevel2.convertToJSON());
 
-             int   responseCode  =  responseJson.getInt("responseCode");
-           logger.log(Level.INFO, LocalDateTime.now()+" <---- KYC 2 Upgrade Request from Pouchii with reference - "+inUpgradeToKYCLevel2.customerReference+" responds with status = "+responseCode);
-              
-             kycUpgrade.processorResponseCode =   String.valueOf(responseCode);
-             kycUpgrade.processorUpgradeStatus =  responseJson.getString("responseMessage");
+            try{
+                int   responseCode  =  responseJson.getInt("responseCode");
+              logger.log(Level.INFO, LocalDateTime.now()+" <---- KYC 2 Upgrade Request from Pouchii with reference - "+inUpgradeToKYCLevel2.customerReference+" responds with status = "+responseCode);
+              kycUpgrade.processorResponseCode =   String.valueOf(responseCode);
+              kycUpgrade.processorUpgradeStatus =  responseJson.getString("responseMessage");
+            }catch(Exception ex){
+                logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inUpgradeToKYCLevel2.requestReference); 
+                logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+            }
+            
              
              kycUpgrade.updateUpgradeStatus(cron); 
              
@@ -301,12 +342,16 @@ public class WalletService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting  KYC 3 Upgrade from Pouchii with reference - "+inUpgradeToKYCLevel3.requestReference);
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.UPGRADE_KYCL3_URL,  inUpgradeToKYCLevel3.convertToJSON());
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- KYC 3 Upgrade Request from Pouchii with reference - "+inUpgradeToKYCLevel3.requestReference+" responds with status = "+responseCode);
-          
-             kycUpgrade.processorResponseCode =   String.valueOf(responseCode);
-             kycUpgrade.processorUpgradeStatus =  responseJson.getString("responseMessage");
-             
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- KYC 3 Upgrade Request from Pouchii with reference - "+inUpgradeToKYCLevel3.requestReference+" responds with status = "+responseCode);
+            kycUpgrade.processorResponseCode =   String.valueOf(responseCode);
+              kycUpgrade.processorUpgradeStatus =  responseJson.getString("responseMessage");
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inUpgradeToKYCLevel3.requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
+              
              kycUpgrade.updateUpgradeStatus(cron); 
              
        dbPool.closePoolConnection(IdentityKey); 
@@ -334,11 +379,16 @@ public class WalletService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Dynamic KYC 3 Upgrade from Pouchii with reference - "+inDynamicKYC3Upgrade.requestReference);
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.DYNAMIC_KYCL3_URL,  inDynamicKYC3Upgrade.convertToJSON());
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Dynamic KYC 3 Upgrade Request from Pouchii with reference - "+inDynamicKYC3Upgrade.requestReference+" responds with status = "+responseCode);
-           
-             kycUpgrade.processorResponseCode =   String.valueOf(responseCode);
-             kycUpgrade.processorUpgradeStatus =  responseJson.getString("responseMessage");
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Dynamic KYC 3 Upgrade Request from Pouchii with reference - "+inDynamicKYC3Upgrade.requestReference+" responds with status = "+responseCode);
+            kycUpgrade.processorResponseCode =   String.valueOf(responseCode);
+            kycUpgrade.processorUpgradeStatus =  responseJson.getString("responseMessage");
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inDynamicKYC3Upgrade.requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
+              
              
              kycUpgrade.updateUpgradeStatus(cron);   
              
@@ -362,9 +412,13 @@ public class WalletService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Wallet Balance from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.CUSTOMERS_WALLET_URL,  inBalanceEnquiryRequest.convertToJSON());
  
-         int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Wallet Balance Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-          
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Wallet Balance Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
      //  responseJson.put("customerReference", inBalanceEnquiryRequest.customerReference);
        responseJson.put("requestReference",  requestReference);
            
@@ -382,9 +436,13 @@ public class WalletService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Wallet QR Code Generation from Pouchii with reference - "+inGenerateWalletQRCode.requestReference);
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.GENERATEWALLET_QRCODE_URL,  inGenerateWalletQRCode.convertToJSON());
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Generate QR Code Request from Pouchii with reference - "+inGenerateWalletQRCode.requestReference+" responds with status = "+responseCode);
-           
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Generate QR Code Request from Pouchii with reference - "+inGenerateWalletQRCode.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inGenerateWalletQRCode.requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
        responseJson.put("customerReference", inGenerateWalletQRCode.customerReference);
        responseJson.put("requestReference", inGenerateWalletQRCode.requestReference);
            
@@ -404,9 +462,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Wallet QR Code from Pouchii with reference - "+reqReference);
         JSONObject  responseJson =  getRequest( WalletServiceDirectory.VIEW_WALLET_QRCODE_URL.replace("{wallet-number}", inWalletNumber.trim()));
           
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Get Wallet QR Code Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
-           
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Get Wallet QR Code Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
       responseJson.put("walletNumber", inWalletNumber);
        responseJson.put("requestReference", reqReference);
            
@@ -441,9 +503,13 @@ public class WalletService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Delete Wallet Beneficiary from Pouchii with reference - "+inDeleteWalletBeneficiary.requestReference);
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.DELETE_BENEFICIARY_URL,  inDeleteWalletBeneficiary.convertToJSON());
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Delete Wallet Beneficiary Request from Pouchii with reference - "+inDeleteWalletBeneficiary.requestReference+" responds with status = "+responseCode);
-                   
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Delete Wallet Beneficiary Request from Pouchii with reference - "+inDeleteWalletBeneficiary.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inDeleteWalletBeneficiary.requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
      //  responseJson.put("customerReference", inDeleteWalletBeneficiary.ge);
        responseJson.put("requestReference", inDeleteWalletBeneficiary.requestReference);
            
@@ -461,9 +527,13 @@ public class WalletService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Merchant Disbursement Fetch from Pouchii with reference - "+inMerchantDisbursementReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.MERCHANT_DISBURSEMENT_FETCH_URL,  inMerchantDisbursementReq.convertToJSON());
        
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Disbursement Fetch Request from Pouchii with reference - "+inMerchantDisbursementReq.requestReference+" responds with status = "+responseCode);
-              
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Disbursement Fetch Request from Pouchii with reference - "+inMerchantDisbursementReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inMerchantDisbursementReq.requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
      //  responseJson.put("customerReference", inMerchantDisbursementReq.customerReference);
        responseJson.put("requestReference", inMerchantDisbursementReq.requestReference);
            
@@ -481,9 +551,13 @@ public class WalletService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Merchant Wallet Balances from Pouchii with reference - "+inGenericWalletBalanceReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.FETCH_GENERIC_WALLET_BAL_URL,  inGenericWalletBalanceReq.convertToJSON());
  
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Wallet Balances Request from Pouchii with reference - "+inGenericWalletBalanceReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Wallet Balances Request from Pouchii with reference - "+inGenericWalletBalanceReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inGenericWalletBalanceReq.requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
      //  responseJson.put("customerReference", inMerchantDisbursementReq.customerReference);
        responseJson.put("requestReference", inGenericWalletBalanceReq.requestReference);
            
@@ -501,9 +575,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Wallet Statement from Pouchii with reference - "+inWalletStatementReq.requestReference);    
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.FETCH_WALLET_STATEMENT_URL,  inWalletStatementReq.convertToJSON());
      
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Wallet Statement Request from Pouchii with reference - "+inWalletStatementReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Wallet Statement Request from Pouchii with reference - "+inWalletStatementReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inWalletStatementReq.requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
      //  responseJson.put("customerReference", inMerchantDisbursementReq.customerReference);
        responseJson.put("requestReference", inWalletStatementReq.requestReference);
            
@@ -522,9 +600,13 @@ public class WalletService  extends  NativeGenericCaller  {
                logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Wallet Enquiry By Mobile No from Pouchii with reference - "+requestReference);  
                responseJson =  getRequest(WalletServiceDirectory.WALLET_ENQUIRY_BY_MOBILE_NO_URL.replace("{mobile-no}", inMobileNo));
                
-                 int   responseCode  =  responseJson.getInt("responseCode");
-            logger.log(Level.INFO, LocalDateTime.now()+" <---- Wallet Enquiry By Mobile No Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-         
+               try{
+                  int   responseCode  =  responseJson.getInt("responseCode");
+                  logger.log(Level.INFO, LocalDateTime.now()+" <---- Wallet Enquiry By Mobile No Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+                }catch(Exception ex){
+                   logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+                   logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+                } 
            }else{
                logger.log(Level.INFO, LocalDateTime.now()+" ***** Mobile Number cannot be empty nor null :: - "+requestReference);  
            } 
@@ -547,9 +629,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Scheme Provider Creation from Pouchii with reference - "+inCreateSchemeProviderReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.CREATE_SCHEME_PROVIDER_URL,  inCreateSchemeProviderReq.convertToJSON());
  
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Scheme Provider Request from Pouchii with reference - "+inCreateSchemeProviderReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Scheme Provider Request from Pouchii with reference - "+inCreateSchemeProviderReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inCreateSchemeProviderReq.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
      //  responseJson.put("customerReference", inMerchantDisbursementReq.customerReference);
        responseJson.put("requestReference", inCreateSchemeProviderReq.requestReference);
            
@@ -566,9 +652,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Scheme Provider Update from Pouchii with reference - "+inCreateSchemeProviderReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.UPDATE_SCHEME_PROVIDER_URL,  inCreateSchemeProviderReq.convertToJSON());
  
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Update Scheme Provider Request from Pouchii with reference - "+inCreateSchemeProviderReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Update Scheme Provider Request from Pouchii with reference - "+inCreateSchemeProviderReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inCreateSchemeProviderReq.requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
      //  responseJson.put("customerReference", inMerchantDisbursementReq.customerReference);
        responseJson.put("requestReference", inCreateSchemeProviderReq.requestReference);
            
@@ -584,11 +674,15 @@ public class WalletService  extends  NativeGenericCaller  {
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting All Scheme Provider Fetch from Pouchii with reference - "+requestReference); 
-        JSONObject  responseJson =  getRequest(WalletServiceDirectory.FETCH_ALL_SCHEME_PROVIDER_URL);
+       JSONObject  responseJson =  getRequest(WalletServiceDirectory.FETCH_ALL_SCHEME_PROVIDER_URL);
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Fetch All Scheme Provider Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Fetch All Scheme Provider Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+               logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+               logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }    
        responseJson.put("requestReference", requestReference);
            
       return  responseJson;
@@ -604,11 +698,15 @@ public class WalletService  extends  NativeGenericCaller  {
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting All Active Scheme Provider Fetch from Pouchii with reference - "+requestReference); 
-        JSONObject  responseJson =  getRequest(WalletServiceDirectory.FETCH_ALL_ACTIVE_SCHEME_PROVIDER_URL);
+     JSONObject  responseJson =  getRequest(WalletServiceDirectory.FETCH_ALL_ACTIVE_SCHEME_PROVIDER_URL);
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Fetch All Active Scheme Provider Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-                 
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Fetch All Active Scheme Provider Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", requestReference);
            
       return  responseJson;
@@ -625,11 +723,15 @@ public class WalletService  extends  NativeGenericCaller  {
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Scheme Creation from Pouchii with reference - "+inCreateSchemeRequest.requestReference); 
-        JSONObject  responseJson =  postRequest(WalletServiceDirectory.CREATE_SCHEME_URL,  inCreateSchemeRequest.convertToJSON());
+       JSONObject  responseJson =  postRequest(WalletServiceDirectory.CREATE_SCHEME_URL,  inCreateSchemeRequest.convertToJSON());
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Scheme Request from Pouchii with reference - "+inCreateSchemeRequest.requestReference+" responds with status = "+responseCode);
-         
+        try{
+           int   responseCode  =  responseJson.getInt("responseCode");
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Scheme Request from Pouchii with reference - "+inCreateSchemeRequest.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inCreateSchemeRequest.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", inCreateSchemeRequest.requestReference);
            
       return  responseJson;
@@ -644,11 +746,15 @@ public class WalletService  extends  NativeGenericCaller  {
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Scheme Update from Pouchii with reference - "+inCreateSchemeRequest.requestReference); 
-        JSONObject  responseJson =  postRequest(WalletServiceDirectory.UPDATE_SCHEME_URL,  inCreateSchemeRequest.convertToJSON());
+     JSONObject  responseJson =  postRequest(WalletServiceDirectory.UPDATE_SCHEME_URL,  inCreateSchemeRequest.convertToJSON());
   
+     try{
         int   responseCode  =  responseJson.getInt("responseCode");
         logger.log(Level.INFO, LocalDateTime.now()+" <---- Update Scheme Request from Pouchii with reference - "+inCreateSchemeRequest.requestReference+" responds with status = "+responseCode);
-         
+     }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inCreateSchemeRequest.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }   
        responseJson.put("requestReference", inCreateSchemeRequest.requestReference);
            
       return  responseJson;
@@ -666,9 +772,13 @@ public class WalletService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting All Scheme Info from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  getRequest(WalletServiceDirectory.FETCH_ALL_SCHEME_URL);
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Fetch All Scheme Info Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Fetch All Scheme Info Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", requestReference);
            
       return  responseJson;
@@ -684,9 +794,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Partner Wallet Initialization from Pouchii with reference - "+inInitializePartnerWalletReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.INITIALIZE_PARTNER_WALLET_URL,  inInitializePartnerWalletReq.convertToJSON());
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Initialize Partner Wallet Request from Pouchii with reference - "+inInitializePartnerWalletReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Initialize Partner Wallet Request from Pouchii with reference - "+inInitializePartnerWalletReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inInitializePartnerWalletReq.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", inInitializePartnerWalletReq.requestReference);
            
       return  responseJson;
@@ -703,9 +817,13 @@ public class WalletService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Customer KYC Upgrade View from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  getRequest(WalletServiceDirectory.VIEW_CUSTOMER_KYC_UPGRADE_REQUEST_URL);
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- View Customer KYC Upgrade Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- View Customer KYC Upgrade Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", requestReference);
            
       return  responseJson;
@@ -723,9 +841,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Partner Operational Wallet Creation from Pouchii with reference - "+inPartnerOperationalWalletReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.CREATE_PARTNER_OPERATIONAL_WALLET_URL,  inPartnerOperationalWalletReq.convertToJSON());
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Partner Operational Wallet Request from Pouchii with reference - "+inPartnerOperationalWalletReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Partner Operational Wallet Request from Pouchii with reference - "+inPartnerOperationalWalletReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inPartnerOperationalWalletReq.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", inPartnerOperationalWalletReq.requestReference);
            
       return  responseJson;
@@ -743,9 +865,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting artner Operational Wallet Update from Pouchii with reference - "+inPartnerOperationalWalletReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.UPDATE_PARTNER_OPERATIONAL_WALLET_URL,  inPartnerOperationalWalletReq.convertToJSON());
   
+     try{
         int   responseCode  =  responseJson.getInt("responseCode");
         logger.log(Level.INFO, LocalDateTime.now()+" <---- Update Partner Operational Wallet Request from Pouchii with reference - "+inPartnerOperationalWalletReq.requestReference+" responds with status = "+responseCode);
-         
+     }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inPartnerOperationalWalletReq.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }   
        responseJson.put("requestReference", inPartnerOperationalWalletReq.requestReference);
            
       return  responseJson;
@@ -762,9 +888,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Wallet Creation from Pouchii with reference - "+inCreateWalletRequest.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.CREATE_WALLET_URL,  inCreateWalletRequest.convertToJSON());
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Wallet Request from Pouchii with reference - "+inCreateWalletRequest.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Wallet Request from Pouchii with reference - "+inCreateWalletRequest.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inCreateWalletRequest.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", inCreateWalletRequest.requestReference);
            
       return  responseJson;
@@ -781,9 +911,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Wallet KYC Upgrade Approval / Rejection from Pouchii with reference - "+inApproveOrRejectKycUpgradeReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.APPROVE_OR_REJECT_KYC_REQUEST_URL,  inApproveOrRejectKycUpgradeReq.convertToJSON());
           
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Approve / Reject Wallet KYC Upgrade Request from Pouchii with reference - "+inApproveOrRejectKycUpgradeReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+             int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Approve / Reject Wallet KYC Upgrade Request from Pouchii with reference - "+inApproveOrRejectKycUpgradeReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inApproveOrRejectKycUpgradeReq.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
        responseJson.put("requestReference", inApproveOrRejectKycUpgradeReq.requestReference);
            
       return  responseJson;
@@ -802,9 +936,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting To Add Wallet To App And Partner from Pouchii with reference - "+inAddWalletToAppAndPartnerReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.ADD_WALLET_TO_APPLICATION_AND_PARTNER_URL,  inAddWalletToAppAndPartnerReq.convertToJSON());
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Add Wallet To App And Partner Request from Pouchii with reference - "+inAddWalletToAppAndPartnerReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Add Wallet To App And Partner Request from Pouchii with reference - "+inAddWalletToAppAndPartnerReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inAddWalletToAppAndPartnerReq.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", inAddWalletToAppAndPartnerReq.requestReference);
            
       return  responseJson;
@@ -821,9 +959,13 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Merchant Wallet Information  from Pouchii with reference - "+inFetchMerchantWalletInfoReq.requestReference); 
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.FETCH_MERCHANT_WALLET_INFO_URL,  inFetchMerchantWalletInfoReq.convertToJSON());
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Wallet Information Fetch Request from Pouchii with reference - "+inFetchMerchantWalletInfoReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Wallet Information Fetch Request from Pouchii with reference - "+inFetchMerchantWalletInfoReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inFetchMerchantWalletInfoReq.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", inFetchMerchantWalletInfoReq.requestReference);
            
       return  responseJson;
@@ -838,10 +980,13 @@ public class WalletService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Merchant Wallets from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  getRequest(WalletServiceDirectory.MY_WALLET_BALANCE_URL);
   
-         System.out.println(responseJson.toString());
-      //  int   responseCode  =  responseJson.getInt("responseCode");
-      //  logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Wallets Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-        
+       try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Merchant Wallets Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference);
        logger.log(Level.INFO, responseJson.toString());
            
@@ -858,9 +1003,13 @@ public class WalletService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Admin User Wallet from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  getRequest(String.format(WalletServiceDirectory.ADMIN_GET_USER_WALLET_URL, "/", inUserWalletId));
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Get Admin User Wallet Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Get Admin User Wallet Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference);
            
       return  responseJson;
@@ -879,9 +1028,14 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Schemeless Operational Wallet Creation from Pouchii with reference - "+inCreateSchemelessOpWalletReq.requestReference);
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.CREATE_SCHEMELESS_OP_WALLET_URL,  inCreateSchemelessOpWalletReq.convertToJSON());
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Schemeless Operational Wallet Request from Pouchii with reference - "+inCreateSchemelessOpWalletReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Schemeless Operational Wallet Request from Pouchii with reference - "+inCreateSchemelessOpWalletReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inCreateSchemelessOpWalletReq.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
+        
        responseJson.put("requestReference", inCreateSchemelessOpWalletReq.requestReference);
            
       return  responseJson;
@@ -898,9 +1052,14 @@ public class WalletService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting  Scheme Operational Wallet Creation from Pouchii with reference - "+inCreateSchemeOpWalletReq.requestReference);
         JSONObject  responseJson =  postRequest(WalletServiceDirectory.CREATE_SCHEME_OP_WALLET_URL,  inCreateSchemeOpWalletReq.convertToJSON());
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Scheme Operational Wallet Request from Pouchii with reference - "+inCreateSchemeOpWalletReq.requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Create Scheme Operational Wallet Request from Pouchii with reference - "+inCreateSchemeOpWalletReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inCreateSchemeOpWalletReq.requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
+        
        responseJson.put("requestReference", inCreateSchemeOpWalletReq.requestReference);
            
       return  responseJson;
@@ -917,9 +1076,14 @@ public class WalletService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Agents Under Super Agent Fetch from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  getRequest(WalletServiceDirectory.AGENTS_UNDER_SUPER_AGENT_FETCH_URL);
   
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Agents Under Super Agent Fetch Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-         
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Agents Under Super Agent Fetch Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
+        
        responseJson.put("requestReference",  requestReference);
            
       return  responseJson;
