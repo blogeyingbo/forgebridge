@@ -313,12 +313,16 @@ public class BillerService  extends  NativeGenericCaller  {
        String  requestReference = (new StringBuilder("REQUEST-STARTIMESBOUQUET-"))
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
-        JSONObject  responseJson = getRequest(BillerServiceDirectory.STARTIMES_BOUQUET_URL);
+       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Startimes Bouquet from Pouchii with reference - "+requestReference);
+        JSONObject  responseJson = getRequest(BillerServiceDirectory.STARTIMES_BOUQUET_URL); 
         
-        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Startimes Bouquet from Pouchii with reference - "+requestReference); 
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Startimes Bouquet Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-   
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Startimes Bouquet Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", requestReference); 
            
       return  responseJson;
@@ -333,9 +337,13 @@ public class BillerService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Power Providers from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson = getRequest(BillerServiceDirectory.POWER_PROVIDERS_URL);
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Electricity Providers (DISCOS) Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-   
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Electricity Providers (DISCOS) Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", requestReference); 
            
       return  responseJson;
@@ -350,12 +358,16 @@ public class BillerService  extends  NativeGenericCaller  {
       String  requestReference = (new StringBuilder("REQUEST-CABLETVBILLERS-"))
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
-      logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting CableTV Providers from Pouchii with reference - "+requestReference); 
+        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting CableTV Providers from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  getRequest(BillerServiceDirectory.CABLETV_PROVIDERS_URL);
  
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- CableTv Billers Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-  
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- CableTv Billers Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference); 
            
       return  responseJson;
@@ -365,15 +377,19 @@ public class BillerService  extends  NativeGenericCaller  {
    
     public  JSONObject   getAirtimeBeneficiaries(BeneficiaryListRequest   inBeneficiaryListReq){
         
-      String  requestReference = (new StringBuilder("REQUEST-AIRTIMEBENEF-"))
+        String  requestReference = (new StringBuilder("REQUEST-AIRTIMEBENEF-"))
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
-      logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Airtime Beneficiaries from Pouchii with reference - "+requestReference); 
+       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Airtime Beneficiaries from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  postRequest(BillerServiceDirectory.AIRTIME_BENEFICIARY_URL, inBeneficiaryListReq.convertToJSON());
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Airtime Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-   
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Airtime Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference); 
            
       return  responseJson;
@@ -383,15 +399,19 @@ public class BillerService  extends  NativeGenericCaller  {
      
     public  JSONObject   getDataBeneficiaries(BeneficiaryListRequest   inBeneficiaryListReq){
         
-      String  requestReference = (new StringBuilder("REQUEST-DATABENEF-"))
+         String  requestReference = (new StringBuilder("REQUEST-DATABENEF-"))
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
-      logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Data Beneficiaries from Pouchii with reference - "+requestReference); 
+        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Data Beneficiaries from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  postRequest(BillerServiceDirectory.DATA_BENEFICIARY_URL, inBeneficiaryListReq.convertToJSON());
  
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Data Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-       
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Data Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
          responseJson.put("requestReference",  requestReference); 
            
       return  responseJson;
@@ -403,12 +423,17 @@ public class BillerService  extends  NativeGenericCaller  {
       String  requestReference = (new StringBuilder("REQUEST-ELECTRICITYBENEF-"))
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
+
          logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Electricity Beneficiaries from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  postRequest(BillerServiceDirectory.ELECTRICITY_BENEFICIARY_URL, inBeneficiaryListReq.convertToJSON());
  
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Electricity Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-       
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Electricity Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference); 
            
       return  responseJson;
@@ -424,9 +449,13 @@ public class BillerService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting GOTV Beneficiaries from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  postRequest(BillerServiceDirectory.GOTV_BENEFICIARY_URL, inBeneficiaryListReq.convertToJSON());
  
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- GoTv Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-       
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- GoTv Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference); 
            
       return  responseJson;
@@ -442,9 +471,13 @@ public class BillerService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting DsTv Beneficiaries from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  postRequest(BillerServiceDirectory.DSTV_BENEFICIARY_URL, inBeneficiaryListReq.convertToJSON());
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- DsTv Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- DsTv Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference); 
            
       return  responseJson;
@@ -460,13 +493,21 @@ public class BillerService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Startimes Beneficiaries from Pouchii with reference - "+requestReference); 
         JSONObject  responseJson =  postRequest(BillerServiceDirectory.STARTIMES_BENEFICIARY_URL, inBeneficiaryListReq.convertToJSON());
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Startimes Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-   
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Startimes Beneficiaries Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+           logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference); 
            
       return  responseJson;
     }
+    
+    
+    
+    
     
     
     
