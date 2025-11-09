@@ -2,7 +2,7 @@ package com.universal.paycard.solution.coop.pouchii.service.base;
  
  
 
-import com.universal.forge.forgebridge.pojo.Authourization;
+import com.universal.forge.forgebridge.utils.AnsiColourCodes;
 import com.universal.paycard.solution.coop.pouchii.merchant.out.responses.MerchantIntAuthResponse;  
 
  
@@ -12,18 +12,15 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import org.apache.commons.lang.StringUtils;
 import org.json.JSONObject; 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  *
  * @author BOLAJI-OGEYINGBO
  */
-public  class  NativeGenericCaller    extends    AuthourizationInterface {
+public  class  NativeGenericCaller    extends    AuthourizationInterface  implements  AnsiColourCodes {
      
     private  static    AuthToken     auth  =  null;
     
@@ -87,9 +84,13 @@ public  class  NativeGenericCaller    extends    AuthourizationInterface {
                                MerchantIntAuthResponse  merchantIntAuthResponse  =  MerchantIntAuthResponse.readFromJSON(reqResp);
                                System.out.println(merchantIntAuthResponse.getData().getAuthorization().getToken());
                              } 
-                     }   
-                }catch(Exception e){
-                     logger.log(Level.INFO, LocalDateTime.now()+"Authenticate Error Occured "+e.getMessage());
+                     }else{
+                         respJson =  new JSONObject(); 
+                         respJson.put("responseCode", 401);
+                         respJson.put("responseMessage",  LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
+                     }    
+                }catch(Exception e){ 
+                     logger.log(Level.INFO,  ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Authenticate Error Occured "+e.getMessage()+ANSI_RESET);
                      e.printStackTrace();
                 }
      return     responseCode;    
@@ -134,9 +135,13 @@ public  class  NativeGenericCaller    extends    AuthourizationInterface {
                                 auth.setBearerToken(data.getString("token"));
                                 auth.setRefreshToken(data.getString("refreshToken"));
                              }                                
-                     }   
-                }catch(Exception e){
-                    logger.log(Level.INFO, LocalDateTime.now()+"Refresh Token Error Occured "+e.getMessage());
+                     }else{
+                         respJson =  new JSONObject(); 
+                         respJson.put("responseCode", 401);
+                         respJson.put("responseMessage", ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
+                     }     
+                }catch(Exception e){ 
+                    logger.log(Level.INFO, ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Refresh Token Error Occured "+e.getMessage()+ANSI_RESET);
                     e.printStackTrace();
                 }
         return     responseCode;      
@@ -178,12 +183,12 @@ public  class  NativeGenericCaller    extends    AuthourizationInterface {
                                                     
                      }else{
                          respJson =  new JSONObject(); 
-                         respJson.put("rsponseCode", 401);
-                         respJson.put("rsponseMessage", reqResp);
+                         respJson.put("responseCode", 401);
+                         respJson.put("responseMessage", ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
                      }  
                 // }
                 }catch(Exception e){
-                    logger.log(Level.INFO, LocalDateTime.now()+" Post Request Error Occured "+e.getMessage());
+                    logger.log(Level.INFO, ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Post Request Error Occured "+e.getMessage()+ANSI_RESET);
                     e.printStackTrace();
                 }
         return     respJson;    
@@ -218,12 +223,12 @@ public  class  NativeGenericCaller    extends    AuthourizationInterface {
                          respJson =  new JSONObject(reqResp);                                                                
                      }else{
                          respJson =  new JSONObject(); 
-                         respJson.put("rsponseCode", 401);
-                         respJson.put("rsponseMessage", reqResp);
+                         respJson.put("responseCode", 401);
+                         respJson.put("responseMessage", ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
                      }  
                //  }
                 }catch(Exception e){
-                    logger.log(Level.INFO, LocalDateTime.now()+"Get Request Error Occured "+e.getMessage());
+                    logger.log(Level.INFO, ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Get Request Error Occured "+e.getMessage()+ANSI_RESET);
                     e.printStackTrace();
                 }
         return     respJson;      
@@ -267,12 +272,12 @@ public  class  NativeGenericCaller    extends    AuthourizationInterface {
                                                     
                      }else{
                          respJson =  new JSONObject(); 
-                         respJson.put("rsponseCode", 401);
-                         respJson.put("rsponseMessage", reqResp);
+                         respJson.put("responseCode", 401);
+                         respJson.put("responseMessage", ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
                      }  
                 // }
                 }catch(Exception e){
-                    logger.log(Level.INFO, LocalDateTime.now()+"Post Request Error Occured "+e.getMessage());
+                    logger.log(Level.INFO, ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Post Request Error Occured "+e.getMessage()+ANSI_RESET);
                     e.printStackTrace();
                 }
         return     respJson;    
@@ -307,12 +312,12 @@ public  class  NativeGenericCaller    extends    AuthourizationInterface {
                          respJson =  new JSONObject(reqResp);                                                                
                      }else{
                          respJson =  new JSONObject(); 
-                         respJson.put("rsponseCode", 401);
-                         respJson.put("rsponseMessage", reqResp);
+                         respJson.put("responseCode", 401);
+                         respJson.put("responseMessage", ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
                      }  
                //  }
                 }catch(Exception e){
-                    logger.log(Level.INFO, LocalDateTime.now()+"Get Request Error Occured "+e.getMessage());
+                    logger.log(Level.INFO, ANSI_RED+LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Get Request Error Occured "+e.getMessage()+ANSI_RESET);
                     e.printStackTrace();
                 }
         return     respJson;      

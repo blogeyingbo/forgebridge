@@ -3,6 +3,7 @@ package  com.universal.paycard.solution.coop.pouchii.service.base;
  
 
 import com.universal.forge.forgebridge.pojo.Authourization;
+import com.universal.forge.forgebridge.utils.AnsiColourCodes;
 import com.universal.paycard.solution.coop.pouchii.merchant.out.responses.MerchantIntAuthResponse;
 
  
@@ -21,7 +22,7 @@ import org.json.JSONObject;
  *
  * @author BOLAJI-OGEYINGBO
  */
-public  class  GenericCaller   extends     AuthourizationInterface {
+public  class  GenericCaller   extends     AuthourizationInterface   implements  AnsiColourCodes  {
   
      private  static    AuthToken     auth  =  null;
     
@@ -83,10 +84,14 @@ public  class  GenericCaller   extends     AuthourizationInterface {
                                MerchantIntAuthResponse  merchantIntAuthResponse  =  MerchantIntAuthResponse.readFromJSON(reqResp);
                                System.out.println(merchantIntAuthResponse.getData().getAuthorization().getToken());
                              } 
-                     }  
+                     }else{
+                         respJson =  new JSONObject(); 
+                         respJson.put("responseCode", 401);
+                         respJson.put("responseMessage", LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
+                     }   
                  } 
-                }catch(Exception e){
-                    logger.log(Level.SEVERE, LocalDateTime.now()+"Authenticate Error Occured "+e.getMessage());
+                }catch(Exception e){ 
+                    logger.log(Level.INFO, LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Authenticate Error Occured "+e.getMessage());
                     e.printStackTrace();
                 }
      return     responseCode;    
@@ -99,7 +104,9 @@ public  class  GenericCaller   extends     AuthourizationInterface {
         int   responseCode  =  400;
         HttpClient client = null;
         HttpRequest request = null;
-        HttpResponse response = null; 
+        HttpResponse response = null;
+        JSONObject reqRespJson = null;
+        JSONObject respJson = null;
         String    token =  "";
         String    refreshToken =  "";
         String  url  =  String.format("%s%s",  getBaseURL(IS_LIVE),  getURL); 
@@ -121,11 +128,10 @@ public  class  GenericCaller   extends     AuthourizationInterface {
                  response = client.send(request, HttpResponse.BodyHandlers.ofString());                 
                  System.out.println("HTTP Response code := "+response.statusCode());
                  System.out.println("Response BODY:   "+response.body().toString());//System.out.println(response.body().toString());
-                 if ((response.statusCode() == 200) &&  (response.body() != null)) {
-                     String  reqResp = response.body().toString();
-                     if(!StringUtils.isEmpty(reqResp) && reqResp.startsWith("{") && reqResp.endsWith("}")){
-                              
-                              JSONObject reqRespJson =  new JSONObject(reqResp); 
+                String  reqResp = response.body().toString(); 
+               if(!StringUtils.isEmpty(reqResp) && reqResp.startsWith("{") && reqResp.endsWith("}")){
+                     if ((response.statusCode() == 200) &&  (response.body() != null)) {          
+                             reqRespJson =  new JSONObject(reqResp); 
                              responseCode  =  reqRespJson.getInt("responseCode");
                              if(responseCode == 200){
                                JSONObject  data =    reqRespJson.getJSONObject("data");
@@ -135,9 +141,13 @@ public  class  GenericCaller   extends     AuthourizationInterface {
                                 auth.setRefreshToken(data.getString("refreshToken"));
                              }                                
                      }  
-                 }
-                }catch(Exception e){
-                    logger.log(Level.SEVERE, LocalDateTime.now()+"Refresh Token Error Occured "+e.getMessage());
+                }else{
+                    respJson =  new JSONObject(); 
+                    respJson.put("responseCode", 401);
+                    respJson.put("responseMessage", LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
+                } 
+                }catch(Exception e){ 
+                    logger.log(Level.INFO, LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Refresh Token Error Occured "+e.getMessage());
                     e.printStackTrace();
                 }
         return     responseCode;      
@@ -181,13 +191,13 @@ public  class  GenericCaller   extends     AuthourizationInterface {
                         } 
                                                     
                      }else{
-                         respJson =  new JSONObject(); 
-                         respJson.put("rsponseCode", 401);
-                         respJson.put("rsponseMessage", reqResp);
-                     }  
+                        respJson =  new JSONObject(); 
+                        respJson.put("responseCode", 401);
+                        respJson.put("responseMessage", LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
+                    }   
                 // }
                 }catch(Exception e){
-                    logger.log(Level.SEVERE, LocalDateTime.now()+"Post Request Error Occured "+e.getMessage());
+                    logger.log(Level.INFO, LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Post Request Error Occured "+e.getMessage());
                     e.printStackTrace();
                 }
         return     respJson;    
@@ -227,14 +237,14 @@ public  class  GenericCaller   extends     AuthourizationInterface {
                             if(responseCode == 200){
                                data =    respJson.getJSONObject("data"); 
                             }                                     
-                     }else{
-                         respJson =  new JSONObject(); 
-                         respJson.put("rsponseCode", 401);
-                         respJson.put("rsponseMessage", reqResp);
-                     }  
+                    }else{
+                        respJson =  new JSONObject(); 
+                        respJson.put("responseCode", 401);
+                        respJson.put("responseMessage", LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
+                    }  
                //  }
                 }catch(Exception e){
-                    logger.log(Level.SEVERE, LocalDateTime.now()+"Get Request Error Occured "+e.getMessage());
+                    logger.log(Level.INFO, LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Get Request Error Occured "+e.getMessage());
                     e.printStackTrace();
                 }
         return     respJson;      
@@ -281,13 +291,13 @@ public  class  GenericCaller   extends     AuthourizationInterface {
                         } 
                                                     
                      }else{
-                         respJson =  new JSONObject(); 
-                         respJson.put("rsponseCode", 401);
-                         respJson.put("rsponseMessage", reqResp);
-                     }  
+                        respJson =  new JSONObject(); 
+                        respJson.put("responseCode", 401);
+                        respJson.put("responseMessage", LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
+                    } 
                 // }
                 }catch(Exception e){
-                    logger.log(Level.SEVERE, LocalDateTime.now()+"Post Request Error Occured "+e.getMessage());
+                    logger.log(Level.INFO, LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Post Request Error Occured "+e.getMessage());
                     e.printStackTrace();
                 }
         return     respJson;    
@@ -328,14 +338,13 @@ public  class  GenericCaller   extends     AuthourizationInterface {
                                data =    respJson.getJSONObject("data"); 
                             }                                     
                      }else{
-                         respJson =  new JSONObject(); 
-                         respJson.put("rsponseCode", 401);
-                         respJson.put("rsponseMessage", reqResp);
-                     }  
+                        respJson =  new JSONObject(); 
+                        respJson.put("responseCode", 401);
+                        respJson.put("responseMessage", LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: "+reqResp);
+                    } 
                //  }
                 }catch(Exception e){
-                    logger.log(Level.SEVERE, LocalDateTime.now()+"Get Request Error Occured "+e.getMessage());
-                    logger.info("Remote GET call could note be completed");
+                    logger.log(Level.INFO, LocalDateTime.now()+": "+REQUEST_PARTNER_CODE+"Bridge:: Get Request Error Occured "+e.getMessage());
                     e.printStackTrace();
                 }
         return     respJson;      

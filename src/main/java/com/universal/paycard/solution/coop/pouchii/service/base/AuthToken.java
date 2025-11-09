@@ -6,6 +6,7 @@ package com.universal.paycard.solution.coop.pouchii.service.base;
 
 import com.universal.forge.forgebridge.directories.AuthourizationDirectory;
 import com.universal.forge.forgebridge.pojo.Authourization;
+import com.universal.forge.forgebridge.utils.AnsiColourCodes;
 import com.universal.forge.forgebridge.utils.CustomPool;
 import com.universal.forge.forgebridge.utils.RandomStringUtil;
 import com.universal.paycard.solution.coop.pouchii.customer.out.requests.AuthourizationRequest; 
@@ -44,7 +45,7 @@ import  java.util.logging.Logger;
  * 
  * Thoroughput:   819 transactions per second
  */
-public class  AuthToken  {  
+public class  AuthToken   implements  AnsiColourCodes  {  
     
    private  static boolean  isLive  = false;
     
@@ -58,6 +59,8 @@ public class  AuthToken  {
    private static  Authourization   auth  = null;
    private  static  CustomPool     dbPool  =    CustomPool.getInstance();
    private  static  AuthToken   authTokin;  
+   
+   private  static  boolean  authourized  =  false;
    
    private static final Logger  logger = Logger.getLogger(AuthToken.class.getName());
     
@@ -77,20 +80,7 @@ public class  AuthToken  {
     
    
      
-    public static AuthToken getInstance(Connection  cron,  boolean  isLIVE)
-    {
-        if (authTokin == null)
-        {
-            synchronized (AuthToken.class)
-            {
-                authTokin = new AuthToken(cron);
-            } 
-        }
-        return   authTokin;
-    }
-   
-    
-    
+     
     
     public static AuthToken getInstance()
     { 
@@ -105,7 +95,7 @@ public class  AuthToken  {
                 {
                     authTokin = new AuthToken(cron);
                 } 
-            }             
+            }   
             dbPool.closePoolConnection(IdentityKey);
         return   authTokin;
     }
@@ -180,11 +170,12 @@ public  synchronized String  getBearerToken_LIVE(){
          logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Authourization from Pouchii with reference - "+requestReference);      
         int   responseCode  =  callAuthenticate(isLive,  AuthourizationDirectory.AUTH_URL,  authReq.convertToJSON());
         
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Authourization Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        logger.log(Level.INFO, ANSI_RED+LocalDateTime.now()+" <---- Authourization Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode+ANSI_RESET);
               
         // System.out.println("Bearer - "+auth.getBearerToken());         
         if(responseCode == 200) {
             isSuccess  = true;
+            authourized  =  true;
             logger.log(Level.INFO, LocalDateTime.now()+"------ :: Authourization Successfull :: ------ ");
         }
           
@@ -263,7 +254,16 @@ public  synchronized String  getBearerToken_LIVE(){
     
     
     public  static synchronized String  getBearerToken(){
-       
+          
+            logger.log(Level.INFO, LocalDateTime.now()+"------ :: Authourised :: ------> "+authourized);
+            if(authourized  ==  false){
+                 String  IdentityKey =  String.valueOf(RandomStringUtil.generateSecureRandomNum());
+                    Connection cron  = dbPool.getPoolConnection(IdentityKey);
+                    System.out.println("doAuthourize(cron)");
+                         doAuthourize(cron); 
+                    dbPool.closePoolConnection(IdentityKey);
+               return  auth.getBearerToken();     
+            }
            // Refresh every One hour.
             if((lastTokenRetrieveTime + 3600000 ) <= System.currentTimeMillis()){
                 

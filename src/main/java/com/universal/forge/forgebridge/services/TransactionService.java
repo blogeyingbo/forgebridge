@@ -117,10 +117,7 @@ public class TransactionService  extends  NativeGenericCaller  {
                 logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+fundTransfer.requestReference); 
                 logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
             } 
-             
-               
               
-             
              responseJson.put("trxnReference", trxnJournal.trxnReference);
              responseJson.put("customerReference", trxnJournal.sourceCustomerRef);
              responseJson.put("requestReference", fundTransfer.requestReference);
@@ -157,20 +154,21 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Send Money from Pouchii with reference - "+inSendmoney.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.SEND_MONEY_URL,  inSendmoney.convertToJSON());
 
-        int   responseCode  =  responseJson.getInt("responseCode");
-       logger.log(Level.INFO, LocalDateTime.now()+" <---- Send Money Request from Pouchii with reference - "+inSendmoney.requestReference+" responds with status = "+responseCode);
-              
-             trxnJournal.processorResponseCode =   String.valueOf(responseCode);
-             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
-             
-             if(responseCode == 200){  
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Send Money Request from Pouchii with reference - "+inSendmoney.requestReference+" responds with status = "+responseCode);
+            if(responseCode == 200){  
                  trxnJournal.trxnStatusCode = "00";  
                 trxnJournal.updateTrxnStatus(cron);
              }
              else{   trxnJournal.trxnStatusCode = "99";  }
-               
-              
-             
+            trxnJournal.processorResponseCode =   String.valueOf(responseCode);
+             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inSendmoney.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }    
+        
        dbPool.closePoolConnection(IdentityKey); 
            
        responseJson.put("trxnReference", trxnJournal.trxnReference);
@@ -199,9 +197,13 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting (Request Money) from Pouchii with reference - "+inReqmoney.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.REQUEST_MONEY_URL,  inReqmoney.convertToJSON());
         
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- (Request Money) Request from Pouchii with reference - "+inReqmoney.requestReference+" responds with status = "+responseCode);
-             
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- (Request Money) Request from Pouchii with reference - "+inReqmoney.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inReqmoney.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }     
 
        dbPool.closePoolConnection(IdentityKey); 
        
@@ -238,8 +240,9 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting (ACCEPTANCE / REJECTION of Request Money) from Pouchii with reference - "+acceptOrRejectReqMoney.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.ACCEPT_REJECT_REQUEST_MONEY_URL,  acceptOrRejectReqMoney.convertToJSON());
 
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- (ACCEPTANCE / REJECTION of Request Money) Request from Pouchii with reference - "+acceptOrRejectReqMoney.requestReference+" responds with status = "+responseCode);
+        try{
+             int   responseCode  =  responseJson.getInt("responseCode");
+             logger.log(Level.INFO, LocalDateTime.now()+" <---- (ACCEPTANCE / REJECTION of Request Money) Request from Pouchii with reference - "+acceptOrRejectReqMoney.requestReference+" responds with status = "+responseCode);
          
              trxnJournal.processorResponseCode =   String.valueOf(responseCode);
              trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
@@ -254,7 +257,10 @@ public class TransactionService  extends  NativeGenericCaller  {
                     }
              }
              else{   trxnJournal.trxnStatusCode = "99";  } 
-             
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+acceptOrRejectReqMoney.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }     
        dbPool.closePoolConnection(IdentityKey); 
        
       //  responseJson.put("customerReference", trxnJournal.sourceCustomerRef);
@@ -287,13 +293,17 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Airtime Payment from Pouchii with reference - "+inAirtimePurchase.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.AIRTIME_PAYMENT_URL,  inAirtimePurchase.convertToJSON());
 
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Airtime Payment Request from Pouchii with reference - "+inAirtimePurchase.requestReference+" responds with status = "+responseCode);
+        try{
+             int   responseCode  =  responseJson.getInt("responseCode");
+             logger.log(Level.INFO, LocalDateTime.now()+" <---- Airtime Payment Request from Pouchii with reference - "+inAirtimePurchase.requestReference+" responds with status = "+responseCode);
          
              trxnJournal.processorResponseCode =   String.valueOf(responseCode);
-             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
-             
+             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");             
              trxnJournal.updateTrxnStatus(cron); 
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inAirtimePurchase.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
              
        dbPool.closePoolConnection(IdentityKey); 
        
@@ -325,13 +335,17 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Data Subscription from Pouchii with reference - "+inDataSubscribeReq.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.DATA_SUBSCRIPTION_URL,  inDataSubscribeReq.convertToJSON());
 
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Data Subscription Request from Pouchii with reference - "+inDataSubscribeReq.requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Data Subscription Request from Pouchii with reference - "+inDataSubscribeReq.requestReference+" responds with status = "+responseCode);
+
              trxnJournal.processorResponseCode =   String.valueOf(responseCode);
-             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
-             
+             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");             
              trxnJournal.updateTrxnStatus(cron); 
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inDataSubscribeReq.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
              
        dbPool.closePoolConnection(IdentityKey); 
        
@@ -364,13 +378,17 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Electricity Purchase from Pouchii with reference - "+inElectricPaymentReq.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.ELECTRICITY_PAYMENT_URL,  inElectricPaymentReq.convertToJSON());
 
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Electricity Purchase Request from Pouchii with reference - "+inElectricPaymentReq.requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Electricity Purchase Request from Pouchii with reference - "+inElectricPaymentReq.requestReference+" responds with status = "+responseCode);
+
              trxnJournal.processorResponseCode =   String.valueOf(responseCode);
-             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
-             
-             trxnJournal.updateTrxnStatus(cron); 
+             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");             
+             trxnJournal.updateTrxnStatus(cron);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inElectricPaymentReq.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
              
        dbPool.closePoolConnection(IdentityKey); 
        
@@ -403,13 +421,17 @@ public class TransactionService  extends  NativeGenericCaller  {
          logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting CableTV Payment from Pouchii with reference - "+inCableTVPaymentReq.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.CABLETV_SUBSCRIPTION_URL,  inCableTVPaymentReq.convertToJSON());
 
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- CableTV Payment Request from Pouchii with reference - "+inCableTVPaymentReq.requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- CableTV Payment Request from Pouchii with reference - "+inCableTVPaymentReq.requestReference+" responds with status = "+responseCode);
+
             trxnJournal.processorResponseCode =   String.valueOf(responseCode);
-            trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
-             
+            trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");             
             trxnJournal.updateTrxnStatus(cron); 
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inCableTVPaymentReq.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
              
        dbPool.closePoolConnection(IdentityKey); 
        
@@ -442,13 +464,17 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Bills Payment from Pouchii with reference - "+inCableTVPaymentReq.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.BILLS_PAYMENT_URL,  inCableTVPaymentReq.convertToJSON());
 
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Bills Payment Request from Pouchii with reference - "+inCableTVPaymentReq.requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Bills Payment Request from Pouchii with reference - "+inCableTVPaymentReq.requestReference+" responds with status = "+responseCode);
+
              trxnJournal.processorResponseCode =   String.valueOf(responseCode);
-             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
-             
-             trxnJournal.updateTrxnStatus(cron); 
+             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");             
+             trxnJournal.updateTrxnStatus(cron);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inCableTVPaymentReq.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
              
        dbPool.closePoolConnection(IdentityKey); 
        
@@ -472,9 +498,13 @@ public class TransactionService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Payment Validation from Pouchii with reference - "+inValidatePaymentReq.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.VALIDATE_PAYMENT_INSTR_URL,  inValidatePaymentReq.convertToJSON());
  
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Payment Validation Request from Pouchii with reference - "+inValidatePaymentReq.requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Payment Validation Request from Pouchii with reference - "+inValidatePaymentReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inValidatePaymentReq.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", inValidatePaymentReq.requestReference); 
            
       return  responseJson;
@@ -501,13 +531,17 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Same Owner Wallet Transfer from Pouchii with reference - "+inSameOwnerWalletTransferReq.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.SAME_WALLET_OWNER_TRANSFER_URL,  inSameOwnerWalletTransferReq.convertToJSON());
 
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Same Owner Wallet Transfer Request from Pouchii with reference - "+inSameOwnerWalletTransferReq.requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Same Owner Wallet Transfer Request from Pouchii with reference - "+inSameOwnerWalletTransferReq.requestReference+" responds with status = "+responseCode);
+
              trxnJournal.processorResponseCode =   String.valueOf(responseCode);
-             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
-             
-             trxnJournal.updateTrxnStatus(cron); 
+             trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");             
+             trxnJournal.updateTrxnStatus(cron);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inSameOwnerWalletTransferReq.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
              
        dbPool.closePoolConnection(IdentityKey); 
        
@@ -528,10 +562,14 @@ public class TransactionService  extends  NativeGenericCaller  {
          
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Transaction Verification from Pouchii with reference - "+reqReference);
        JSONObject  responseJson =  getRequest(TrxnServiceDirectory.TRXN_VERIFICATION_URL.replace("{trxn-ref}", inTrxnReference));
-   
-       int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction Verification Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
-        
+       
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+             logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction Verification Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
      //  responseJson.put("customerReference", trxnJournal.sourceCustomerRef);
        responseJson.put("requestReference", reqReference);
        responseJson.put("trxnReference", inTrxnReference);
@@ -551,9 +589,13 @@ public class TransactionService  extends  NativeGenericCaller  {
          logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Transaction Details from Pouchii with reference - "+reqReference);
         JSONObject  responseJson = getRequest(TrxnServiceDirectory.TRXN_DETAILS_URL.replace("{trxn-ref}", inTrxnReference));
    
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction Details Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction Details Request from Pouchii with reference - "+reqReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+reqReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference", reqReference);
        responseJson.put("trxnReference", inTrxnReference);
            
@@ -573,9 +615,13 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Transaction Authourization from Pouchii with reference - "+inTrxnAuthourization.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.TRXN_AUTHOURIZATION_URL,  inTrxnAuthourization.convertToJSON());
    
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction Authourization Request from Pouchii with reference - "+inTrxnAuthourization.requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction Authourization Request from Pouchii with reference - "+inTrxnAuthourization.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inTrxnAuthourization.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("customerReference", inTrxnAuthourization.customerReference);
        responseJson.put("trxnReference", trxnReference);
        responseJson.put("requestReference", inTrxnAuthourization.requestReference);
@@ -595,9 +641,13 @@ public class TransactionService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Transaction History from Pouchii with reference - "+inMyTrxnHistoryRequest.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.TRXN_HISTORY_URL,  inMyTrxnHistoryRequest.convertToJSON());
    
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction History Request from Pouchii with reference - "+inMyTrxnHistoryRequest.requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction History Request from Pouchii with reference - "+inMyTrxnHistoryRequest.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inMyTrxnHistoryRequest.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("customerReference", inMyTrxnHistoryRequest.customerReference);
        responseJson.put("trxnReference", inMyTrxnHistoryRequest.requestReference);
        responseJson.put("requestReference", inMyTrxnHistoryRequest.requestReference);
@@ -609,15 +659,19 @@ public class TransactionService  extends  NativeGenericCaller  {
            
    public  JSONObject   trxnHistoryDownload(String  inTrxnType,  TrxnHistoryDownloadRequest   inTrxnHistoryDownloadReq){
         
-      String  requestReference  = (new StringBuilder("REQUEST-DOWNLOADTRXNHISTORY-"))
+        String  requestReference  = (new StringBuilder("REQUEST-DOWNLOADTRXNHISTORY-"))
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
          
-      logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Transaction History Download from Pouchii with reference - "+inTrxnHistoryDownloadReq.requestReference);
+        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Transaction History Download from Pouchii with reference - "+inTrxnHistoryDownloadReq.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.TRXN_HISTORY_DOWNLOAD_URL,  inTrxnHistoryDownloadReq.convertToJSON());
    
-        int   responseCode  =  responseJson.getInt("responseCode");
-        logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction History Download Request from Pouchii with reference - "+inTrxnHistoryDownloadReq.requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Transaction History Download Request from Pouchii with reference - "+inTrxnHistoryDownloadReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inTrxnHistoryDownloadReq.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
       // responseJson.put("customerReference", inTrxnHistoryDownloadReq.customerReference);
        responseJson.put("requestReference",  requestReference);
            
@@ -634,9 +688,13 @@ public class TransactionService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Teller Transaction History With Wallet Balance from Pouchii with reference - "+requestReference);
       JSONObject  responseJson =  getRequest(TrxnServiceDirectory.TELLER_TRXN_HISTORY_WITH_WALLET_BAL_URL.replace("{teller-id}", inTellerId));
     
-      int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- Teller Transaction History With Wallet Balance Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-        
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Teller Transaction History With Wallet Balance Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference);
            
       return  responseJson;
@@ -652,9 +710,14 @@ public class TransactionService  extends  NativeGenericCaller  {
       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Teller Transaction History Download from Pouchii with reference - "+inTellerTrxnHistoryReq.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.TELLER_TRXN_HISTORY_URL.replace("{teller-id}", inTellerId),  
                                                                                                   inTellerTrxnHistoryReq.convertToJSON());
-         int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- Teller Transaction History Download Request from Pouchii with reference - "+inTellerTrxnHistoryReq.requestReference+" responds with status = "+responseCode);
-      
+          
+        try{                                                                                           
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Teller Transaction History Download Request from Pouchii with reference - "+inTellerTrxnHistoryReq.requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
        responseJson.put("requestReference",  requestReference);
            
       return  responseJson;
@@ -667,11 +730,17 @@ public class TransactionService  extends  NativeGenericCaller  {
       String  requestReference  = (new StringBuilder("REQUEST-RUNTIMEPARAMETERS-"))
                                      .append(String.valueOf(RandomStringUtil.generateSecureRandomNum())).toString(); 
         
-      logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Runtime Parameters Resolution from Pouchii with reference - "+requestReference);
-      JSONObject  responseJson =  postRequest(TrxnServiceDirectory.RUNTIME_PARAMETER_REQ_URL,  
-                                                                        inRuntimeParameterReq.convertToJSON());
-    
-       responseJson.put("requestReference",  requestReference);
+       logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Runtime Parameters Resolution from Pouchii with reference - "+requestReference);
+        JSONObject  responseJson =  postRequest(TrxnServiceDirectory.RUNTIME_PARAMETER_REQ_URL,  
+                                                                              inRuntimeParameterReq.convertToJSON());
+        try{                             
+             int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Runtime Parameters Resolution Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }
+        responseJson.put("requestReference",  requestReference);
            
       return  responseJson;
     }
@@ -697,9 +766,10 @@ public class TransactionService  extends  NativeGenericCaller  {
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Payment Disbursement from Pouchii with reference - "+inDisbursePaymentReq.requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.DISBURSE_PAYMENT_URL,  inDisbursePaymentReq.convertToJSON());
 
-          int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- Payment Disbursement Request from Pouchii with reference - "+inDisbursePaymentReq.requestReference+" responds with status = "+responseCode);
-      
+        try{
+            int   responseCode  =  responseJson.getInt("responseCode");
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Payment Disbursement Request from Pouchii with reference - "+inDisbursePaymentReq.requestReference+" responds with status = "+responseCode);
+
              trxnJournal.processorResponseCode =   String.valueOf(responseCode);
              trxnJournal.processorTrxnStatus =  responseJson.getString("responseMessage");
              
@@ -707,7 +777,10 @@ public class TransactionService  extends  NativeGenericCaller  {
              else{   trxnJournal.trxnStatusCode = "99";  }
                
              trxnJournal.updateTrxnStatus(cron); 
-             
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+inDisbursePaymentReq.requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        }    
        dbPool.closePoolConnection(IdentityKey); 
     
        responseJson.put("transactionReference",  inDisbursePaymentReq.transactionReference);
@@ -726,9 +799,13 @@ public class TransactionService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting (Request Money) Notifications from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  getRequest(TrxnServiceDirectory.REQUEST_MONEY_NOTIFCTN);
    
+        try{
            int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- Get (Request Money) Notifications Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-      
+          logger.log(Level.INFO, LocalDateTime.now()+" <---- Get (Request Money) Notifications Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
        responseJson.put("requestReference", requestReference); 
            
       return  responseJson;
@@ -744,10 +821,14 @@ public class TransactionService  extends  NativeGenericCaller  {
          
         logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Money Notification Requests by Cust ref from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  getRequest(TrxnServiceDirectory.REQUEST_MONEY_NOTIFY_BY_CUST_REF_URL.replace("{customer-ref}", inCustomerReference));
-   
+        
+        try{
             int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- Get (Request Money) Notifications By Cust Ref Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-      
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Get (Request Money) Notifications By Cust Ref Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
        responseJson.put("customerReference", inCustomerReference);
        responseJson.put("requestReference", requestReference);
            
@@ -766,9 +847,13 @@ public class TransactionService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Loan Trxn Details from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  getRequest(String.format(TrxnServiceDirectory.LOAN_TRXN_DETAIL_URL, inTrxnReference));
    
+        try{
             int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- Loan Trxn Details Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-      
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Loan Trxn Details Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
      //  responseJson.put("customerReference", inCustomerReference);
        responseJson.put("transactionReference", inTrxnReference);
        responseJson.put("requestReference", requestReference);
@@ -787,9 +872,13 @@ public class TransactionService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting User Trxn Flow Report from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.TRXN_FLOW_REPORT_URL,  inUserTrxnFlowReportReq.convertToJSON());
    
+        try{
             int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- User Trxn Flow Report Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-      
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- User Trxn Flow Report Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
      //  responseJson.put("customerReference", inCustomerReference); 
        responseJson.put("requestReference", requestReference);
            
@@ -807,9 +896,13 @@ public class TransactionService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Trxn User Graph Report from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.TRXN_USER_GRAPH_REPORT_URL, inTrxnUserGraphReportReq.convertToJSON());
     
+        try{
             int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- Trxn User Graph Report Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-      
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Trxn User Graph Report Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
        responseJson.put("requestReference", requestReference);
            
       return  responseJson;
@@ -826,9 +919,13 @@ public class TransactionService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting User Trxn Flow Graph Report from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.TRXN_FLOW_GRAPH_REPORT_URL,  inTrxnUserGraphReportReq.convertToJSON());
     
+        try{
            int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- User Trxn Flow Graph Report Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-      
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- User Trxn Flow Graph Report Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
        responseJson.put("requestReference", requestReference);
            
       return  responseJson;
@@ -845,9 +942,13 @@ public class TransactionService  extends  NativeGenericCaller  {
        logger.log(Level.INFO, LocalDateTime.now()+" ----> Requesting Super AGent Teller Trxns from Pouchii with reference - "+requestReference);
         JSONObject  responseJson =  postRequest(TrxnServiceDirectory.SUPER_AGENT_TELLER_TRXN_STATS_URL, inSuperAgentTellerTrxnReq.convertToJSON());
     
+        try{
            int   responseCode  =  responseJson.getInt("responseCode");
-      logger.log(Level.INFO, LocalDateTime.now()+" <---- Super AGent Teller Trxns Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
-      
+           logger.log(Level.INFO, LocalDateTime.now()+" <---- Super AGent Teller Trxns Request from Pouchii with reference - "+requestReference+" responds with status = "+responseCode);
+        }catch(Exception ex){
+            logger.log(Level.INFO, LocalDateTime.now()+" <---- Response from Pouchii for reference -  "+requestReference); 
+            logger.log(Level.INFO, LocalDateTime.now()+" \n"+responseJson.toString());
+        } 
        responseJson.put("requestReference", requestReference);
            
       return  responseJson;

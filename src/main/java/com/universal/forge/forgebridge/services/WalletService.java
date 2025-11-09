@@ -10,6 +10,7 @@ import com.universal.forge.forgebridge.pojo.CustomerWallet;
 import com.universal.forge.forgebridge.pojo.KycUpgrade;  
 import com.universal.forge.forgebridge.pojo.MerchantWallet;
 import com.universal.forge.forgebridge.utils.CustomPool;
+import com.universal.forge.forgebridge.utils.PGDataSource;
 import com.universal.forge.forgebridge.utils.RandomStringUtil;
 import com.universal.paycard.solution.coop.pouchii.customer.out.requests.BalanceEnquiryByCustReference;
 import com.universal.paycard.solution.coop.pouchii.customer.out.requests.BalanceEnquiryRequest;
@@ -35,7 +36,6 @@ import com.universal.paycard.solution.coop.pouchii.merchant.out.requests.Partner
 import com.universal.paycard.solution.coop.pouchii.merchant.out.requests.FetchMerchantWalletInfoReq;
 import com.universal.paycard.solution.coop.pouchii.service.base.AuthToken;
 import com.universal.paycard.solution.coop.pouchii.service.base.NativeGenericCaller;
-import static com.universal.paycard.solution.coop.pouchii.service.base.GenericCaller.postRequest;
 import java.sql.Connection;
 import java.time.LocalDateTime;
 import java.util.logging.Level;
@@ -58,9 +58,12 @@ public class WalletService  extends  NativeGenericCaller  {
     
     private  static    CustomPool     dbPool  =    CustomPool.getInstance();   
     private  static    AuthToken     authToken  =    AuthToken.getInstance();
+   // private  static    PGDataSource    pgDataSource   =  PGDataSource.getInstance("forgebridge");
     
      private static final Logger  logger = Logger.getLogger(WalletService.class.getName());    
   //  private static final Logger logger = LoggerFactory.getLogger(WalletService.class);
+     
+     private  static    PGDataSource    pgDataSource   =  PGDataSource.getInstance();
     
     
     
