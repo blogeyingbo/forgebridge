@@ -8,12 +8,13 @@ package  com.universal.forge.forgebridge.utils;
  
  
   
+import java.io.FileInputStream;
+import java.io.InputStream;
 import  java.util.HashMap;
 import  java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import  java.sql.DriverManager;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -57,8 +58,23 @@ public class CustomPool  {
            
    private  CustomPool(){
         String  status  =  "Attempting to INITIALIZE"; 
+        String databaseUrl = null;
+        Properties  prop  =  new Properties();
+        try{
+              String  rootPath = Thread.currentThread().getContextClassLoader().getResource("").getPath();
+              String appConfigPath = rootPath + "pg_data_source.properties"; 
+              
+               try (InputStream input = new FileInputStream(appConfigPath)) {
+                    prop.load(input);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }              
+              databaseUrl = prop.getProperty("jdbcUrl");
+              System.out.println("jdbcUrl: "+databaseUrl);
+        }catch(Exception ex){  ex.printStackTrace();   }
+        
         if(initialized == false){
-           status  =  init();
+           if(databaseUrl == null){ status  =  init();  }  else{     status  =  init(databaseUrl);  }
         }
         // System.out.println(status);
    }
@@ -100,6 +116,33 @@ public class CustomPool  {
        for(int  u = 0; u < connectionStack.length;  u++){
         
            Connection   cron   =   getConnection();
+        //   // System.out.println("Init connection: "+cron);
+           
+             boolean isSafeForUse =   checkConnectionSafe(cron); 
+             //  // System.out.println("Init connection: "+cron);
+             if(isSafeForUse == true){
+                    freeConnections.put(u, cron); 
+                    stackPointer   =  u; 
+                   // System.out.println("connection id: "+u+" initialized");
+               }
+       }
+       initialized  =   true;
+     return "Initialization of connection pool completed";  
+       
+   }
+   
+   
+   
+   
+   
+   private     String    init(String   inUrl){
+       
+          
+    System.out.println("Initializing connection pool with URL from properties file ....");
+       
+       for(int  u = 0; u < connectionStack.length;  u++){
+        
+           Connection   cron   =   getConnection("URL",  inUrl);
         //   // System.out.println("Init connection: "+cron);
            
              boolean isSafeForUse =   checkConnectionSafe(cron); 
@@ -192,11 +235,36 @@ public class CustomPool  {
             errorConnect  =   true;
             ex.printStackTrace();
             //java.util.logging.Logger.getLogger(DbAccess.class.getName()).log(Level.SEVERE, null, ex);
-        }
-//        }
+        } 
+    return con;
+ }
+  
+  
+  
+  
+  
+    private    Connection    getConnection(String  URL, String  inUrl) {
+        Connection con = null;  
+        try {
+               Properties properties = new Properties();
+               properties.put("connectTimeout", 3600000);
+               // postGreWalletConnString
+                // postGreMiniWalletConnString
+                 Class.forName("org.postgresql.Driver");
+                 con = DriverManager.getConnection(inUrl, properties);
+               //  con = DriverManager.getConnection("jdbc:postgresql://localhost:5432/miniwalletdb", "postgres", "admin");
 
-        return con;
-    }
+               
+               errorConnect  =   false;
+            // System.out.println("Connection with local database established.");
+        } catch (Exception ex) {
+            errorConnect  =   true;
+            ex.printStackTrace();
+            //java.util.logging.Logger.getLogger(DbAccess.class.getName()).log(Level.SEVERE, null, ex);
+        } 
+    return con;
+ }
+    
     
     
   
